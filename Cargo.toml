@@ -1,0 +1,29 @@
+[package]
+name = "pocovoice"
+version = "0.1.0"
+edition = "2021"
+description = "Handy-style push-to-talk dictation for the desktop, powered by Telegram's TinyASR"
+license = "MIT"
+
+[[bin]]
+name = "pocovoice"
+path = "src/main.rs"
+
+[dependencies]
+arboard = "3.6"
+cpal = "0.15"
+ctrlc = "3.4"
+enigo = "0.6"
+flate2 = "1"
+hound = "3.5"
+rdev = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The TinyASR library itself (Rust). `c-api` exports the C ABI declared in src/ffi.rs.
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", features = ["c-api"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
