@@ -8,6 +8,9 @@ mod engine;
 mod ffi;
 mod hotkey;
 mod paste;
+mod pill;
+#[cfg(feature = "smooth-local")]
+mod smooth;
 
 use crate::audio::{to_16k_mono, AudioRecorder, TARGET_RATE};
 use crate::cli::{Cli, Command, Mode, ParaOption, PasteMethod};
@@ -498,6 +501,14 @@ fn run_app(cli: Cli, cfg: Config, models_dir: PathBuf) -> Result<(), String> {
         }
     };
 
+    // Built-in status pill (black capsule, red listening wave). Off with
+    // `--pill off` or `"pill": false` in config; always off in the local
+    // `smooth-local` build, which drives the Smooth pill instead.
+    let pill_enabled = !cfg!(feature = "smooth-local") && cli.pill.or(cfg.pill).unwrap_or(true);
+    pill::init(pill_enabled);
+    #[cfg(feature = "smooth-local")]
+    smooth::idle();
+
     let (tx, rx) = mpsc::channel::<ControlEvent>();
     let tx_ctrlc = tx.clone();
     ctrlc::set_handler(move || {
@@ -563,6 +574,14 @@ fn run_app(cli: Cli, cfg: Config, models_dir: PathBuf) -> Result<(), String> {
             PasteMethod::Off => "off (print only)",
         }
     );
+    println!(
+        "  pill       : {}",
+        if pill_enabled {
+            "on (bottom centre)"
+        } else {
+            "off"
+        }
+    );
     println!("  installed  : {installed_line}");
     println!(
         "\nPress {hotkey_spec} to start/stop recording. Esc cancels. {}Ctrl+C quits.",
@@ -587,6 +606,11 @@ fn run_app(cli: Cli, cfg: Config, models_dir: PathBuf) -> Result<(), String> {
                 if recording {
                     recorder.cancel();
                     recording = false;
+                    #[cfg(feature = "smooth-local")]
+                    smooth::stop_recording();
+                    #[cfg(feature = "smooth-local")]
+                    smooth::idle();
+                    pill::idle();
                     println!("[CANCELLED] recording discarded");
                 }
             }
@@ -594,6 +618,11 @@ fn run_app(cli: Cli, cfg: Config, models_dir: PathBuf) -> Result<(), String> {
                 if recording {
                     recorder.cancel();
                     recording = false;
+                    #[cfg(feature = "smooth-local")]
+                    smooth::stop_recording();
+                    #[cfg(feature = "smooth-local")]
+                    smooth::idle();
+                    pill::idle();
                     println!("[CANCELLED] recording discarded");
                 }
                 if models.len() < 2 {
@@ -662,17 +691,38 @@ fn run_app(cli: Cli, cfg: Config, models_dir: PathBuf) -> Result<(), String> {
     if recording {
         recorder.cancel();
     }
+    #[cfg(feature = "smooth-local")]
+    smooth::stop_recording();
+    #[cfg(feature = "smooth-local")]
+    smooth::idle();
+    pill::idle();
     println!("\nBye.");
     Ok(())
 }
 
 fn start_recording(recorder: &mut AudioRecorder, recording: &mut bool, spec: &str) {
+    // Show the listening wave as soon as the key goes down, without waiting
+    // for the microphone to open.
+    pill::start_recording(recorder.shared_buffer(), recorder.sample_rate());
+    #[cfg(feature = "smooth-local")]
+    smooth::start_recording(recorder.shared_buffer(), recorder.sample_rate());
     match recorder.start() {
         Ok(device) => {
             *recording = true;
+            // The microphone may open at another rate than the default 16 kHz.
+            pill::start_recording(recorder.shared_buffer(), recorder.sample_rate());
+            #[cfg(feature = "smooth-local")]
+            smooth::start_recording(recorder.shared_buffer(), recorder.sample_rate());
             println!("[REC] Recording on '{device}'... ({spec} to stop, Esc to cancel)");
         }
-        Err(e) => eprintln!("error: cannot start recording: {e}"),
+        Err(e) => {
+            #[cfg(feature = "smooth-local")]
+            smooth::stop_recording();
+            #[cfg(feature = "smooth-local")]
+            smooth::idle();
+            pill::idle();
+            eprintln!("error: cannot start recording: {e}");
+        }
     }
 }
 
@@ -688,9 +738,17 @@ fn stop_and_transcribe(
 ) {
     let audio = recorder.stop();
     *recording = false;
+    #[cfg(feature = "smooth-local")]
+    smooth::stop_recording();
+    #[cfg(feature = "smooth-local")]
+    smooth::transcribing();
+    pill::transcribing();
     let secs = audio.duration_secs();
     println!("[STOP] {:.2}s recorded", secs);
     if audio.samples.is_empty() || secs < 0.15 {
+        #[cfg(feature = "smooth-local")]
+        smooth::idle();
+        pill::idle();
         println!("[SKIP] recording too short, nothing to transcribe");
         return;
     }
@@ -698,6 +756,9 @@ fn stop_and_transcribe(
     match engine.transcribe(&pcm) {
         Ok(tr) => {
             if tr.text.is_empty() {
+                #[cfg(feature = "smooth-local")]
+                smooth::idle();
+                pill::idle();
                 println!(
                     "[..] No speech recognised (model '{}', language: {})",
                     model.id,
@@ -737,4 +798,7 @@ fn stop_and_transcribe(
         }
         Err(e) => eprintln!("error: transcription failed: {e}"),
     }
+    #[cfg(feature = "smooth-local")]
+    smooth::idle();
+    pill::idle();
 }

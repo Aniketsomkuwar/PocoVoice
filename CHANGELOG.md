@@ -1,5 +1,9 @@
 # What is new
 
+## Unreleased
+
+- Built-in status pill: while `Ctrl+Space` is held a black capsule with a red dot, a live blood-red wave and the word "Listening" appears at the bottom centre of the screen above the taskbar; on release it shows a spinner and "Transcribing…" before fading away. Disable with `--pill off` or `"pill": false`.
+
 ## 0.1.0
 
 First release.

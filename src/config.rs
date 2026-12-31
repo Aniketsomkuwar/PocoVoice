@@ -25,6 +25,9 @@ pub struct Config {
     pub beam: Option<u32>,
     #[serde(default)]
     pub threads: Option<u32>,
+    /// Show the built-in status pill while recording (default: true).
+    #[serde(default)]
+    pub pill: Option<bool>,
 }
 
 pub fn config_dir() -> PathBuf {

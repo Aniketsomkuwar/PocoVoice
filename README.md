@@ -16,6 +16,10 @@ Inspired by [cjpais/Handy](https://github.com/cjpais/handy) (the same shortcut �
 
 **Hold and speak.** Hold `Ctrl+Space` and talk; let go and PocoVoice stops the microphone, transcribes in a fraction of a second and pastes the text into the focused window. `--mode toggle` switches to press-to-start / press-to-stop. `Esc` throws the current recording away.
 
+**See that it is listening.** While the key is held, a small black pill pops up at the bottom centre of the screen, just above the taskbar: a red dot, the word **Listening** and a live blood-red wave that moves with your voice. When you let go it turns into a spinner and **Transcribing…**, then disappears. It never takes focus and clicks pass straight through it. Turn it off with `--pill off` or `"pill": false` in `config.json`.
+
+<img src="docs/images/pill.png" alt="PocoVoice status pill: a black capsule with a red dot, the word Listening and a red five-bar audio wave" width="420">
+
 **It types where you are.** The transcript is put on the clipboard and pasted with `Ctrl+V`, then the previous clipboard text is restored. Prefer typing the characters directly? `--paste type`. Want the transcript only printed? `--paste off`.
 
 **Small, local models.** The built-in catalog knows all 38 official TinyASR packs plus [`tinyasr.blood`](https://huggingface.co/mahimairaja/tinyasr.blood). `models install <ID>` fetches a pack and its shared VAD, language-detection and paragraph files. Press `Ctrl+Alt+M` while running to switch to the next installed model without restarting.
@@ -111,7 +115,7 @@ There is no telemetry and no account.
 ## Known limits
 
 - **Windows only.** PocoVoice is built and tested on Windows 10/11 x64; other systems are unsupported.
-- Console app only: no tray icon, settings window or overlay.
+- Console app only: no tray icon or settings window. The short-lived status pill is the only thing it draws on screen.
 - One model is loaded at a time; switching reloads the next installed model (about a second for a ~33 MB pack).
 - Hotkey presses are not swallowed, so `Ctrl+Space` and `Ctrl+Alt+M` also reach the focused application. Choose shortcuts that do not conflict there.
 - Windows does not let a normal process paste into an elevated (administrator) app; run PocoVoice as administrator in that case.
@@ -130,6 +134,7 @@ There is no telemetry and no account.
 | [`src/audio.rs`](src/audio.rs) | `cpal` microphone capture, resampler to 16 kHz, WAV reader |
 | [`src/hotkey.rs`](src/hotkey.rs) | `rdev` global keyboard listener (record / cycle / cancel) |
 | [`src/paste.rs`](src/paste.rs) | `arboard` clipboard, `enigo` `Ctrl+V`, or direct typing |
+| [`src/pill.rs`](src/pill.rs) | built-in status pill: layered Win32 window, live wave, "Listening" / "Transcribing…" |
 | [`scripts/setup.ps1`](scripts/setup.ps1) | build and install the default models |
 
 The TinyASR library is linked as a normal Cargo dependency: `tinyasr = { git = "https://github.com/dkaraush/tinyasr", features = ["c-api"] }`.
@@ -147,6 +152,7 @@ The TinyASR library is linked as a normal Cargo dependency: `tinyasr = { git = "
 | `--paste <clipboard\|type\|off>` | Insert method, default `clipboard` |
 | `--paste-delay-ms <MS>` | Delay before `Ctrl+V`, default `80` |
 | `--no-restore-clipboard` | Keep the transcript on the clipboard instead of restoring the old text |
+| `--pill <on\|off>`, `--no-pill` | Show the status pill while recording (default `on`) |
 | `--beam <N>` | Beam width of full-context passes, default `4` (`1` = greedy) |
 | `--threads <N>` | Worker threads, default `min(8, logical cores)` |
 | `--vad <PATH>` | `silero_vad.onnx` override |
@@ -155,7 +161,7 @@ The TinyASR library is linked as a normal Cargo dependency: `tinyasr = { git = "
 | `--wav <FILE>` | Transcribe a WAV file and exit |
 | `--list-langs`, `--list-devices` | Inspect the loaded model / input microphones |
 
-Editable `config.json` fields: `model`, `lang`, `hotkey`, `cycle_hotkey`, `mode`, `beam`, `threads`. Command-line flags override them.
+Editable `config.json` fields: `model`, `lang`, `hotkey`, `cycle_hotkey`, `mode`, `beam`, `threads`, `pill`. Command-line flags override them.
 
 ## Licence
 

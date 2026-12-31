@@ -258,4 +258,14 @@ impl AudioRecorder {
     pub fn cancel(&mut self) {
         let _ = self.stop();
     }
+
+    /// Shared sample buffer, for the level meter thread.
+    pub fn shared_buffer(&self) -> Arc<Mutex<Vec<f32>>> {
+        Arc::clone(&self.buffer)
+    }
+
+    /// Sample rate of the open microphone (16 kHz before the first `start`).
+    pub fn sample_rate(&self) -> u32 {
+        self.sample_rate
+    }
 }

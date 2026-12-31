@@ -73,6 +73,7 @@ pub struct Cli {
     pub paste_method: Option<PasteMethod>,
     pub restore_clipboard: Option<bool>,
     pub paste_delay_ms: Option<u64>,
+    pub pill: Option<bool>,
     pub list_langs: bool,
     pub list_devices: bool,
     pub wav: Option<PathBuf>,
@@ -110,6 +111,9 @@ OPTIONS:
                              off       = print only
     --paste-delay-ms <MS>    Delay between setting the clipboard and Ctrl+V (default: 80)
     --no-restore-clipboard   Leave the transcript on the clipboard after pasting
+    --pill <on|off>          Show the built-in status pill while recording (default: on)
+                             A black capsule with a red listening wave, bottom centre
+    --no-pill                Same as --pill off
     --hotkey <SPEC>          Record/stop shortcut (default: ctrl+space)
                              Examples: ctrl+space, alt+space, ctrl+shift+space, f9
     --cycle-hotkey <SPEC>    Switch to the next installed model while running
@@ -235,6 +239,15 @@ pub fn parse_args(args: Vec<String>) -> Result<Cli, String> {
                 cli.paste_delay_ms = Some(parse_u64(&v, &name)?);
             }
             "--no-restore-clipboard" => cli.restore_clipboard = Some(false),
+            "--pill" => {
+                let v = option_value(&args, &mut i, inline.as_deref(), &name)?;
+                cli.pill = Some(match v.to_ascii_lowercase().as_str() {
+                    "on" | "true" | "yes" | "1" => true,
+                    "off" | "false" | "no" | "0" | "none" => false,
+                    _ => return Err(format!("invalid pill value '{v}' (expected on or off)")),
+                });
+            }
+            "--no-pill" => cli.pill = Some(false),
             "--list-langs" => cli.list_langs = true,
             "--list-devices" => cli.list_devices = true,
             "--wav" => {
