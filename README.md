@@ -53,6 +53,8 @@ pocovoice.exe
 
 The first launch with a model prints its languages and waits for `Ctrl+Space`. Models and shared files live in `%APPDATA%\pocovoice\models`; settings in `%APPDATA%\pocovoice\config.json`.
 
+**Or let an AI agent set it up for you.** Hand [`prompt.md`](prompt.md) to any AI agent that can run PowerShell on your PC. It asks a few questions (what you dictate, shortcut, hold or toggle, paste method, overlay), then installs PocoVoice if needed, installs the right model, writes `config.json`, verifies everything with `--list-langs` / `--list-devices` / `--wav`, and launches the app — all through the CLI.
+
 **Build it yourself.** Get [Rust](https://rustup.rs), then:
 
 ```powershell
