@@ -1,12 +1,12 @@
-[<img src="docs/images/banner.svg" alt="PocoVoice — hold Ctrl+Space, speak, and the words appear where you type" width="100%">](docs/images/banner.svg)
+[<img src="docs/images/banner.svg?v=2" alt="PocoVoice — hold Ctrl+Space, speak, and the words appear where you type" width="100%">](docs/images/banner.svg?v=2)
 
 # PocoVoice
 
-<img src="docs/images/windows.svg" alt="Windows" width="16" height="16" align="top"> **Push-to-talk dictation for Windows**, written in Rust and powered by [Telegram's TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). Hold a key, speak, let go — and the words appear in whatever window has focus. Everything runs on your computer: no cloud, no account.
+<img src="docs/images/windows.svg?v=2" alt="Windows" width="16" height="16" align="top"> **Push-to-talk dictation for Windows**, written in Rust and powered by [Telegram's TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). Hold a key, speak, let go — and the words appear in whatever window has focus. Everything runs on your computer: no cloud, no account.
 
 [Download](https://github.com/Aniketsomkuwar/PocoVoice/releases/latest) · [What is new](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-[<img src="docs/images/terminal.svg" alt="PocoVoice running in a console window" width="100%">](docs/images/terminal.svg)
+[<img src="docs/images/terminal.svg?v=2" alt="PocoVoice running in a console window" width="100%">](docs/images/terminal.svg?v=2)
 
 PocoVoice takes the place of the keyboard for a spoken sentence. It is one small native program: a console window, a global hotkey, your microphone, and TinyASR — an INT4 Zipformer that runs on the processor and fits in about 30–38 MB per language pack. No browser engine, no background service, no account.
 
