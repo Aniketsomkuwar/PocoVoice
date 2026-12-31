@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Stage binary
+        shell: pwsh
+        run: Copy-Item target\release\pocovoice.exe pocovoice.exe
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pocovoice.exe
+          generate_release_notes: true

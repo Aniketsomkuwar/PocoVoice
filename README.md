@@ -1,184 +1,95 @@
+[<img src="docs/images/banner.svg" alt="PocoVoice — hold Ctrl+Space, speak, and the words appear where you type" width="100%">](docs/images/banner.svg)
+
 # PocoVoice
 
-A small, Handy-style push-to-talk dictation app written in Rust and powered by
-[Telegram's TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)
-(INT4 Zipformer, ~30-38 MB per language pack, 75 languages, on-device).
+<img src="docs/images/windows.svg" alt="Windows" width="16" height="16" align="top"> **Push-to-talk dictation for Windows**, written in Rust and powered by [Telegram's TinyASR](https://huggingface.co/TelegramMessenger/TinyASR). Hold a key, speak, let go — and the words appear in whatever window has focus. Everything runs on your computer: no cloud, no account.
 
-Press a global hotkey, speak, press again (or release in hold mode). TinyASR
-transcribes the recording on your machine and the text is pasted into whatever
-window has focus — no cloud, no account.
+[Download](https://github.com/Aniketsomkuwar/PocoVoice/releases/latest) · [What is new](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-Inspired by [cjpais/Handy](https://github.com/cjpais/handy) (same
-shortcut → record → transcribe → clipboard-paste flow), but using TinyASR and a
-console interface.
+[<img src="docs/images/terminal.svg" alt="PocoVoice running in a console window" width="100%">](docs/images/terminal.svg)
 
-## Features
+PocoVoice takes the place of the keyboard for a spoken sentence. It is one small native program: a console window, a global hotkey, your microphone, and TinyASR — an INT4 Zipformer that runs on the processor and fits in about 30–38 MB per language pack. No browser engine, no background service, no account.
 
-- Global hotkey recording (`Ctrl+Space` by default), toggle or hold-to-talk
-- TinyASR full-context transcription with punctuation, capitals, word timings
-  and automatic paragraph breaks (`tinypar`)
-- Spoken language detection with `tinylid`; fixed language with `--lang`
-- Clipboard + `Ctrl+V` paste that restores the previous clipboard text
-  (or direct typing with `--paste type`, or print-only with `--paste off`)
-- **Switch models at runtime** with a second hotkey (`Ctrl+Alt+M` by default)
-- Built-in model catalog and downloader: 38 official TinyASR packs plus
-  `tinyasr.blood` from [`mahimairaja/tinyasr.blood`](https://huggingface.co/mahimairaja/tinyasr.blood)
-- Offline WAV transcription (`--wav file.wav`) for testing
-- Configuration persisted in a JSON file
+Inspired by [cjpais/Handy](https://github.com/cjpais/handy) (the same shortcut → record → transcribe → clipboard-paste flow), with TinyASR under the hood and a console interface.
 
-## Requirements
+## What it does
 
-- Rust (developed with 1.101, `stable-x86_64-pc-windows-gnu`)
-- On Windows with the GNU toolchain: MinGW `dlltool.exe`/`gcc` on `PATH`
-  (for this machine: `C:\Users\2001s\.cargo\mingw64\bin`; `scripts\setup.ps1`
-  adds it automatically)
-- `curl` (already present on Windows 10/11, macOS and most Linux systems)
-- Internet access the first time you install a model
+**Hold and speak.** Hold `Ctrl+Space` and talk; let go and PocoVoice stops the microphone, transcribes in a fraction of a second and pastes the text into the focused window. `--mode toggle` switches to press-to-start / press-to-stop. `Esc` throws the current recording away.
 
-## Build and install models
+**It types where you are.** The transcript is put on the clipboard and pasted with `Ctrl+V`, then the previous clipboard text is restored. Prefer typing the characters directly? `--paste type`. Want the transcript only printed? `--paste off`.
+
+**Small, local models.** The built-in catalog knows all 38 official TinyASR packs plus [`tinyasr.blood`](https://huggingface.co/mahimairaja/tinyasr.blood). `models install <ID>` fetches a pack and its shared VAD, language-detection and paragraph files. Press `Ctrl+Alt+M` while running to switch to the next installed model without restarting.
+
+**Punctuation and paragraphs.** TinyASR's full-context pass adds capitals, punctuation and word timings. When `tinypar.tpar` is present, long dictation is split into paragraphs. Fixed language with `--lang en`, or let `tinylid` detect the spoken language — the `en-es-it-pt` pack covers English, Spanish, Italian and Portuguese.
+
+**Test without a microphone.** `--wav recording.wav` transcribes an audio file, prints the transcript to stdout and the diagnostics (`model`, `audio`, `decode`, `lang`) to stderr.
+
+**The keyboard**
+
+| Keys | |
+| --- | --- |
+| `Ctrl+Space`, held | record while held; release to transcribe and paste (default) |
+| `Ctrl+Space`, pressed | in `--mode toggle`: first press starts, second press stops |
+| `Ctrl+Alt+M` | load the next installed model without restarting |
+| `Esc` | cancel the current recording |
+| `Ctrl+C` | quit |
+
+The hotkey, mode, paste method, beam width, threads and language can also be set in `config.json` and overridden per run on the command line.
+
+## Getting it
+
+PocoVoice is for **Windows 10 and 11 (x64)**. It is developed and tested there; the code is not tested on other systems.
+
+Grab `pocovoice.exe` from the [latest release](https://github.com/Aniketsomkuwar/PocoVoice/releases/latest), then install a model and run it:
 
 ```powershell
+pocovoice.exe models install en-es-it-pt
+pocovoice.exe
+```
+
+The first launch with a model prints its languages and waits for `Ctrl+Space`. Models and shared files live in `%APPDATA%\pocovoice\models`; settings in `%APPDATA%\pocovoice\config.json`.
+
+**Build it yourself.** Get [Rust](https://rustup.rs), then:
+
+```powershell
+git clone https://github.com/Aniketsomkuwar/PocoVoice.git
+cd PocoVoice
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
-This builds `target\release\pocovoice.exe` and installs the two
-en/es/it/pt models (`en-es-it-pt` and `tinyasr.blood`). Or manually:
-
-```powershell
-$env:PATH = "C:\Users\2001s\.cargo\bin;C:\Users\2001s\.cargo\mingw64\bin;$env:PATH"
-cargo build --release
-.\target\release\pocovoice.exe models install en-es-it-pt
-.\target\release\pocovoice.exe models install tinyasr.blood
-```
-
-Models and shared support files are stored in:
-
-```
-%APPDATA%\pocovoice\models\        (Windows)
-~/.config/pocovoice/models/        (Linux)
-~/Library/Application Support/pocovoice/models/  (macOS)
-```
-
-Files: `<id>.tzf` (model), `silero_vad.onnx` (VAD), `tinylid.bin` (language
-detection), `tinypar.tpar` (paragraph model).
-
-## Usage
-
-```powershell
-# Start dictation (uses the default model from config, else the first installed)
-.\target\release\pocovoice.exe
-
-# Pick a model for this run
-.\target\release\pocovoice.exe --model tinyasr.blood
-
-# Hold Ctrl+Space to talk (default); press-to-start/press-to-stop instead:
-.\target\release\pocovoice.exe --mode toggle
-
-# Test with an audio file (prints transcript to stdout, diagnostics to stderr)
-.\target\release\pocovoice.exe --wav recording.wav --model en-es-it-pt
-
-# List loaded model languages / input microphones
-.\target\release\pocovoice.exe --list-langs
-.\target\release\pocovoice.exe --list-devices
-```
-
-While running:
-
-| Key | Action |
-| --- | --- |
-| `Ctrl+Space` | Hold to talk, release to transcribe and paste (default); toggle with `--mode toggle` |
-| `Ctrl+Alt+M` | Switch to the next installed model (no restart) |
-| `Esc` | Cancel the current recording |
-| `Ctrl+C` | Quit |
+The script builds `target\release\pocovoice.exe` and installs the default `en-es-it-pt` and `tinyasr.blood` models. With the GNU toolchain (`stable-x86_64-pc-windows-gnu`), MinGW's `gcc` and `dlltool` must be on `PATH`; the script adds `%USERPROFILE%\.cargo\mingw64\bin` when it exists. `curl` (bundled with Windows) downloads the models from Hugging Face.
 
 ## Managing models
 
 ```powershell
-pocovoice models list                    # catalog + installed status
-pocovoice models install <ID> [--force]  # download model + shared files
-pocovoice models use <ID>                # set default model for future runs
+pocovoice models list                    # catalog and what is installed
+pocovoice models install <ID> [--force]  # download a model plus shared files
+pocovoice models use <ID>                # set the default model for future runs
 pocovoice models remove <ID>             # delete an installed model
 ```
 
-Installed models can be cycled at runtime with `Ctrl+Alt+M`; the banner shows
-which one is active (`[id]`).
-
-### `tinyasr.blood`
-
-[`mahimairaja/tinyasr.blood`](https://huggingface.co/mahimairaja/tinyasr.blood)
-is an Apple-Silicon Metal/Blood engine for TinyASR. Its Hugging Face repo ships
-the same `en-es-it-pt.tzf.gz` model used by the official TinyASR pack (identical
-SHA-256), plus `silero_vad.onnx` and a macOS-only `tinyasr-blood` binary.
-
-`models install tinyasr.blood` downloads the model from the
-`mahimairaja/tinyasr.blood` repo and saves it as `tinyasr.blood.tzf`; this app
-runs it with the cross-platform TinyASR Rust library (no Metal needed).
-
-### Other languages
-
-All 38 official packs are in the catalog — run `models list` for the full table
-(`hi-mr-ur` for Hindi/Marathi/Urdu, `en-ru-uk`, `fr-de`, `ja`, `zh`, ...).
-For example:
-
 ```powershell
-pocovoice models install hi-mr-ur
-pocovoice models use hi-mr-ur
+pocovoice models install hi-mr-ur        # Hindi / Marathi / Urdu
+pocovoice models install en-ru-uk        # English / Russian / Ukrainian
+pocovoice --model tinyasr.blood          # override the model for one run
+pocovoice --list-langs                   # languages of the loaded model
+pocovoice --list-devices                 # input microphones
 ```
 
-If a fixed `--lang` is not supported by the current model, the app falls back
-to automatic detection among that model's languages (when `tinylid.bin` is
-available).
+`tinyasr.blood` comes from [`mahimairaja/tinyasr.blood`](https://huggingface.co/mahimairaja/tinyasr.blood): its Hugging Face repo ships the same `en-es-it-pt.tzf.gz` as the official pack, plus `silero_vad.onnx` and a macOS-only binary. PocoVoice downloads the model from that repo and runs it through the cross-platform TinyASR Rust library.
 
-### Custom models
+Any uncompressed `.tzf` placed in the models folder as `<name>.tzf` shows up as a custom model `<name>` and can be selected with `--model <name>`, or pass a path directly: `--model C:\path\to\model.tzf`.
 
-Any TinyASR `.tzf` file (uncompressed, e.g. from
-`TelegramMessenger/TinyASR` checkpoints or your own export) placed in the
-models directory as `<name>.tzf` is discovered as an installed model `<name>`,
-can be selected with `--model <name>` or included in the cycle hotkey, or pass
-a path directly: `--model C:\path\to\model.tzf`.
+## What it costs
 
-To add a new downloadable catalog entry, add a `ModelEntry` to
-`src/catalog.rs` (repo, file path, gzip flag).
-
-## Options
-
-| Option | Description |
+| | |
 | --- | --- |
-| `--model <ID\|PATH>` | Installed model id or path to a `.tzf` file |
-| `--models-dir <DIR>` | Models directory (default: `<config dir>/models`; env `TINYASR_MODELS_DIR`) |
-| `--lang <CODE\|auto>` | Recognition language, default `auto` (tinylid detection) |
-| `--hotkey <SPEC>` | Record shortcut, default `ctrl+space` (e.g. `alt+space`, `f9`) |
-| `--cycle-hotkey <SPEC>` | Switch model shortcut, default `ctrl+alt+m` (`none` disables) |
-| `--mode <hold\|toggle>` | Shortcut behaviour, default `hold` (push-to-talk) |
-| `--paste <clipboard\|type\|off>` | Insert method, default `clipboard` |
-| `--paste-delay-ms <MS>` | Delay before Ctrl+V, default `80` |
-| `--no-restore-clipboard` | Keep the transcript on the clipboard instead of restoring the old text |
-| `--beam <N>` | Beam width of full-context passes, default `4` (`1` = greedy) |
-| `--threads <N>` | Worker threads, default `min(8, logical cores)` |
-| `--vad <PATH>` | `silero_vad.onnx` override |
-| `--tinylid <PATH>` | `tinylid.bin` override |
-| `--para <PATH\|none>`, `--no-para` | Paragraph model override / disable |
-| `--wav <FILE>` | Transcribe a WAV file and exit |
-| `--list-langs`, `--list-devices` | Inspect loaded model / microphones |
+| Program file | 2 MB, one `.exe` |
+| Model pack | 30–38 MB (INT4 Zipformer), one loaded at a time |
+| Decoding | ~20–25× faster than real time on the recordings tested below |
+| Network | only while installing a model |
 
-## Configuration
-
-`models use <ID>` writes `model` to `config.json`:
-
-- Windows: `%APPDATA%\pocovoice\config.json`
-- Linux: `~/.config/pocovoice/config.json`
-- macOS: `~/Library/Application Support/pocovoice/config.json`
-
-Editable fields: `model`, `lang`, `hotkey`, `cycle_hotkey`, `mode`, `beam`,
-`threads`. Command-line flags override config values.
-
-## Verified locally
-
-Tested on the five Handy recordings in
-`C:\Users\2001s\AppData\Roaming\com.pais.handy\recordings` with both
-`en-es-it-pt` and `tinyasr.blood`: transcripts matched between the two models,
-automatic language detection picked `en`, and decoding ran ~20-25x faster than
-real time:
+Measured on the five Handy recordings of the author's voice, on a desktop CPU, with `en-es-it-pt` (auto language detection picked `en` each time; `tinyasr.blood` gave identical transcripts):
 
 | Recording | Audio | Decode (`en-es-it-pt`) |
 | --- | --- | --- |
@@ -188,48 +99,70 @@ real time:
 | handy-1798665882.wav | 65.82 s | 2.92 s |
 | handy-1798666076.wav | 34.05 s | 1.71 s |
 
-Interactive hotkey flow was smoke-tested: `Ctrl+Space` opens the default
-microphone and records, `Esc` cancels, and `Ctrl+Alt+M` switched from
-`tinyasr.blood` to `en-es-it-pt` without restarting.
+## Privacy
 
-## Project layout
+There is no telemetry and no account.
 
-```
-src/main.rs      app loop, CLI/config merge, model switching, WAV mode
-src/cli.rs       argument parsing and --help
-src/catalog.rs   model catalog, curl download + gunzip installer
-src/config.rs    config.json + directory resolution
-src/engine.rs    safe TinyASR wrapper (load, tinylid detection, file decode)
-src/ffi.rs       raw C ABI declarations (include/tinyasr.h, include/tinylid.h)
-src/audio.rs     cpal microphone capture, resampler to 16 kHz, WAV reader
-src/hotkey.rs    rdev global keyboard listener (record / cycle / cancel)
-src/paste.rs     arboard clipboard + enigo Ctrl+V, or direct typing
-scripts/setup.ps1  build + install default models
-```
+- **Audio stays in memory.** Recordings are kept in RAM until transcribed and are never written to disk by PocoVoice. Nothing about what you say is sent anywhere.
+- **The network is only for models.** PocoVoice talks to Hugging Face only when you run `models install` to download a pack. After that it runs offline.
+- **Your clipboard is restored.** To paste, the transcript is briefly put on the clipboard and pasted with `Ctrl+V`; the previous clipboard text is put back. Previously copied images or files are not preserved — use `--paste type` or `--no-restore-clipboard` if that matters.
+- **Your files.** Models live in `%APPDATA%\pocovoice\models` and settings in `%APPDATA%\pocovoice\config.json`. Nothing else is written.
 
-The TinyASR library is linked as a normal Cargo dependency:
-`tinyasr = { git = "https://github.com/dkaraush/tinyasr", features = ["c-api"] }`.
+## Known limits
 
-## Limitations
+- **Windows only.** PocoVoice is built and tested on Windows 10/11 x64; other systems are unsupported.
+- Console app only: no tray icon, settings window or overlay.
+- One model is loaded at a time; switching reloads the next installed model (about a second for a ~33 MB pack).
+- Hotkey presses are not swallowed, so `Ctrl+Space` and `Ctrl+Alt+M` also reach the focused application. Choose shortcuts that do not conflict there.
+- Windows does not let a normal process paste into an elevated (administrator) app; run PocoVoice as administrator in that case.
+- No live streaming preview: recording is transcribed after you release the key (the TinyASR full-context pass gives the best accuracy).
 
-- Console app only: no tray icon, settings window or overlay (Handy has a UI).
-- One model is loaded at a time; switching reloads the next installed model
-  (takes about a second for the ~33 MB packs).
-- Hotkey presses are not swallowed, so `Ctrl+Space`/`Ctrl+Alt+M` also reach the
-  focused application. Choose shortcuts that do not conflict there.
-- Windows will not let a normal process paste into elevated (administrator)
-  apps; run `pocovoice` as administrator in that case (same limitation as
-  Handy).
-- Clipboard paste restores the previous *text* clipboard content; previously
-  copied images/files are not preserved. Use `--no-restore-clipboard` or
-  `--paste type` if that matters.
-- No live streaming preview; recording is transcribed after stopping (the
-  TinyASR full-context second pass gives the best accuracy).
+## The code
 
-## Credits and licenses
+| | |
+| --- | --- |
+| [`src/main.rs`](src/main.rs) | app loop, config merge, model switching, WAV mode, paste dispatch |
+| [`src/cli.rs`](src/cli.rs) | argument parsing and `--help` |
+| [`src/catalog.rs`](src/catalog.rs) | model catalog, `curl` download and gunzip installer |
+| [`src/config.rs`](src/config.rs) | `config.json` and directory resolution |
+| [`src/engine.rs`](src/engine.rs) | safe TinyASR wrapper: load, `tinylid` detection, decode |
+| [`src/ffi.rs`](src/ffi.rs) | raw C ABI declarations (`include/tinyasr.h`, `include/tinylid.h`) |
+| [`src/audio.rs`](src/audio.rs) | `cpal` microphone capture, resampler to 16 kHz, WAV reader |
+| [`src/hotkey.rs`](src/hotkey.rs) | `rdev` global keyboard listener (record / cycle / cancel) |
+| [`src/paste.rs`](src/paste.rs) | `arboard` clipboard, `enigo` `Ctrl+V`, or direct typing |
+| [`scripts/setup.ps1`](scripts/setup.ps1) | build and install the default models |
 
-- [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) and the
-  [TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR) — Apache-2.0
+The TinyASR library is linked as a normal Cargo dependency: `tinyasr = { git = "https://github.com/dkaraush/tinyasr", features = ["c-api"] }`.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| `--model <ID\|PATH>` | Installed model id or path to a `.tzf` file |
+| `--models-dir <DIR>` | Models directory (default: `<config dir>/models`; env `TINYASR_MODELS_DIR`) |
+| `--lang <CODE\|auto>` | Recognition language, default `auto` (`tinylid` detection) |
+| `--hotkey <SPEC>` | Record shortcut, default `ctrl+space` (e.g. `alt+space`, `f9`) |
+| `--cycle-hotkey <SPEC>` | Switch-model shortcut, default `ctrl+alt+m` (`none` disables) |
+| `--mode <hold\|toggle>` | Shortcut behaviour, default `hold` (push-to-talk) |
+| `--paste <clipboard\|type\|off>` | Insert method, default `clipboard` |
+| `--paste-delay-ms <MS>` | Delay before `Ctrl+V`, default `80` |
+| `--no-restore-clipboard` | Keep the transcript on the clipboard instead of restoring the old text |
+| `--beam <N>` | Beam width of full-context passes, default `4` (`1` = greedy) |
+| `--threads <N>` | Worker threads, default `min(8, logical cores)` |
+| `--vad <PATH>` | `silero_vad.onnx` override |
+| `--tinylid <PATH>` | `tinylid.bin` override |
+| `--para <PATH\|none>`, `--no-para` | Paragraph model override / disable |
+| `--wav <FILE>` | Transcribe a WAV file and exit |
+| `--list-langs`, `--list-devices` | Inspect the loaded model / input microphones |
+
+Editable `config.json` fields: `model`, `lang`, `hotkey`, `cycle_hotkey`, `mode`, `beam`, `threads`. Command-line flags override them.
+
+## Licence
+
+PocoVoice's source is free software under the [MIT License](LICENSE).
+
+- [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) and the [TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR) — Apache-2.0
 - [mahimairaja/tinyasr.blood](https://huggingface.co/mahimairaja/tinyasr.blood) — Apache-2.0
 - Silero VAD — MIT
-- This app's source — MIT
+
+PocoVoice is an independent project, not affiliated with or endorsed by Telegram, Microsoft or Handy. Windows is a trademark of Microsoft.

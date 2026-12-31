@@ -2,8 +2,10 @@
 name = "pocovoice"
 version = "0.1.0"
 edition = "2021"
-description = "Handy-style push-to-talk dictation for the desktop, powered by Telegram's TinyASR"
+description = "Push-to-talk dictation for Windows, powered by Telegram's TinyASR"
 license = "MIT"
+repository = "https://github.com/Aniketsomkuwar/PocoVoice"
+readme = "README.md"
 
 [[bin]]
 name = "pocovoice"

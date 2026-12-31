@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" width="1000" height="680" role="img" aria-label="PocoVoice running in a console window">
+  <defs>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1524"/>
+      <stop offset="1" stop-color="#080d17"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="680" rx="22" fill="url(#win)" stroke="#1e293b" stroke-width="2" filter="url(#shadow)"/>
+  <path d="M0 22a22 22 0 0 1 22-22h956a22 22 0 0 1 22 22v34H0z" fill="#0f1a2c"/>
+  <line x1="0" y1="56" x2="1000" y2="56" stroke="#1e293b" stroke-width="1.5"/>
+  <circle cx="28" cy="28" r="7" fill="#f87171"/>
+  <circle cx="52" cy="28" r="7" fill="#fbbf24"/>
+  <circle cx="76" cy="28" r="7" fill="#34d399"/>
+  <text x="500" y="33" text-anchor="middle" font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="14" fill="#64748b">pocovoice.exe</text>
+
+  <g font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="16" xml:space="preserve">
+    <text x="36" y="98" fill="#f8fafc" font-weight="700">PocoVoice 0.1.0 — local push-to-talk dictation</text>
+    <text x="36" y="126" fill="#7c8ea6">  models dir : <tspan fill="#dbe4f0">C:\Users\you\AppData\Roaming\pocovoice\models</tspan></text>
+    <text x="36" y="152" fill="#7c8ea6">  model      : <tspan fill="#dbe4f0">English / Spanish / Italian / Portuguese</tspan></text>
+    <text x="36" y="178" fill="#7c8ea6">  languages  : <tspan fill="#dbe4f0">en, es, it, pt</tspan></text>
+    <text x="36" y="204" fill="#7c8ea6">  language   : <tspan fill="#dbe4f0">auto (tinylid)</tspan></text>
+    <text x="36" y="230" fill="#7c8ea6">  shortcut   : <tspan fill="#dbe4f0">ctrl+space (push-to-talk)</tspan></text>
+    <text x="36" y="256" fill="#7c8ea6">  cycle model: <tspan fill="#dbe4f0">ctrl+alt+m (next installed model)</tspan></text>
+    <text x="36" y="282" fill="#7c8ea6">  paste      : <tspan fill="#dbe4f0">clipboard + Ctrl+V</tspan></text>
+    <text x="36" y="308" fill="#7c8ea6">  installed  : <tspan fill="#dbe4f0">[en-es-it-pt], tinyasr.blood</tspan></text>
+    <text x="36" y="362" fill="#94a3b8">Press ctrl+space to start/stop recording. Esc cancels. ctrl+alt+m switches model. Ctrl+C quits.</text>
+
+    <text x="36" y="398" fill="#7c8ea6"><tspan fill="#34d399" font-weight="700">[REC]</tspan> Recording on 'Microphone Array (Realtek(R) Audio)'...</text>
+    <text x="36" y="424" fill="#7c8ea6"><tspan fill="#5eead4" font-weight="700">[STOP]</tspan> 3.22s recorded</text>
+    <text x="36" y="450" fill="#7c8ea6"><tspan fill="#5eead4" font-weight="700">[OK]</tspan> lang=en (0.01) | audio 3.22s | decode 0.10s</text>
+    <text x="36" y="476" fill="#5eead4" font-weight="700">[TEXT]</text>
+    <text x="36" y="502" fill="#f8fafc" font-weight="700">Hey, how are you doing by the way?</text>
+
+    <text x="36" y="538" fill="#7c8ea6"><tspan fill="#34d399" font-weight="700">[REC]</tspan> Recording on 'Microphone Array (Realtek(R) Audio)'...</text>
+    <text x="36" y="564" fill="#7c8ea6"><tspan fill="#5eead4" font-weight="700">[STOP]</tspan> 6.95s recorded</text>
+    <text x="36" y="590" fill="#7c8ea6"><tspan fill="#5eead4" font-weight="700">[OK]</tspan> lang=en (0.79) | audio 6.95s | decode 0.31s</text>
+    <text x="36" y="616" fill="#5eead4" font-weight="700">[TEXT]</text>
+    <text x="36" y="642" fill="#f8fafc" font-weight="700">And say how you doing today? What I want to say is please open my PlayStation.</text>
+  </g>
+</svg>
